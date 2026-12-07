@@ -1,12 +1,15 @@
 // Renders the real route table of v3 inside every provider of the app, for screen tests. HTTP goes to MSW;
 // the query client never retries, so a failed request shows its error at once.
+import { ThemeProvider } from '@mui/material/styles';
 import { QueryClient } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 
 import { AppProviders } from '../app/AppProviders';
 import { appRoutes, buildRouteObjects } from '../app/routing/routes';
 import { SessionProvider, type Session } from '../app/session';
+import { theme } from '../app/theme';
 import { createHttpClient } from '../core/http/http';
 import { initI18n } from '../core/i18n/i18n';
 
@@ -61,4 +64,9 @@ export async function renderWithProviders({
   );
   // The router lets a test read the current address (router.state.location.pathname).
   return { ...result, router };
+}
+
+/** Renders one component inside the v3 theme only, for a component test that needs no route, text or server. */
+export function renderWithTheme(ui: ReactNode) {
+  return render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 }

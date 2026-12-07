@@ -8,15 +8,32 @@ import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 
+import { canOpen } from '../../core/auth/access';
+import type { AppRoute } from '../routing/routes';
 import { useSession } from '../session';
 import { roleLabelKey } from './role-label';
 
-/** The user menu of the header: the user's name and role, and "Log out" (design D5). */
-export function UserMenu() {
+interface UserMenuProps {
+  /** The screens of v3; their user menu entries are listed for the users who may open them. */
+  routes: readonly AppRoute[];
+}
+
+/**
+ * The user menu of the header: the user's name and role, an entry per screen that declares one (design D2 of change
+ * 704), and "Log out" (design D5).
+ */
+export function UserMenu({ routes }: UserMenuProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { userName, roles, roleNames, logout } = useSession();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const entries = routes.filter(
+    route =>
+      route.userMenu !== undefined &&
+      canOpen(roles, route.roles, route.excludedRoles ?? [], roleNames)
+  );
   const menuId = useId();
   return (
     <>
@@ -73,6 +90,25 @@ export function UserMenu() {
           </Typography>
         </Box>
         <Divider />
+        {entries.map(route => {
+          const entry = route.userMenu;
+          if (!entry) return null;
+          const Icon = entry.icon;
+          return (
+            <MenuItem
+              key={route.path}
+              onClick={() => {
+                setAnchor(null);
+                void navigate(route.path);
+              }}
+            >
+              <ListItemIcon>
+                <Icon fontSize="small" />
+              </ListItemIcon>
+              {t(entry.labelKey)}
+            </MenuItem>
+          );
+        })}
         <MenuItem
           onClick={() => {
             setAnchor(null);

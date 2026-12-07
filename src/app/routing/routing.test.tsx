@@ -1,10 +1,13 @@
 import { render, screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 import type { i18n } from 'i18next';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { createHttpClient } from '../../core/http/http';
 import { initI18n } from '../../core/i18n/i18n';
+import { renderWithProviders } from '../../test/render';
 import { AppProviders } from '../AppProviders';
 import { SessionProvider, type Session } from '../session';
 import { buildRouteObjects, type AppRoute } from './routes';
@@ -20,9 +23,25 @@ const testRoutes: AppRoute[] = [
   { path: '/officers', element: <p>officer page</p>, roles: ['officer'] },
 ];
 
+// Records every request a test makes, so a test can show that a denied page asked the backend for nothing.
+const requests: string[] = [];
+const server = setupServer(
+  http.all('*', ({ request }) => {
+    requests.push(`${request.method} ${new URL(request.url).pathname}`);
+    return HttpResponse.json({});
+  })
+);
+
 let translations: i18n;
 beforeAll(async () => {
+  server.listen({ onUnhandledFrame: 'error' });
   translations = await initI18n();
+});
+afterEach(() => {
+  requests.length = 0;
+});
+afterAll(() => {
+  server.close();
 });
 
 function renderAt(path: string, roles: string[]) {
@@ -80,5 +99,17 @@ describe('route table and role guard', () => {
     expect(
       await screen.findByRole('heading', { name: 'Page not found' })
     ).toBeInTheDocument();
+  });
+
+  it('[704-port-account-information-to-v3/AC-19] a professional who opens the address gets access denied without a profile request', async () => {
+    await renderWithProviders({
+      roles: ['ERAS Professional'],
+      path: '/account-and-information',
+    });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Access denied' })
+    ).toBeInTheDocument();
+    expect(requests).not.toContain('GET /api/v1/users/me/profile');
   });
 });

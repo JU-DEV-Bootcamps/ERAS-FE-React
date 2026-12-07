@@ -1,10 +1,12 @@
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import PersonIcon from '@mui/icons-material/Person';
 import type { SvgIconComponent } from '@mui/icons-material';
 import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 
 import type { RoleKey } from '../../core/auth/access';
 import { AccessDeniedPage } from '../pages/AccessDeniedPage';
+import { AccountInformationPage } from '../../features/account-information/AccountInformationPage';
 import { HomePage } from '../../features/home/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { AppShell } from '../shell/AppShell';
@@ -18,10 +20,14 @@ export interface AppRoute {
   path: string;
   element: ReactNode;
   roles: readonly RoleKey[];
+  /** Roles kept out even though `roles` lets them in, judged by the user's primary role (design D2 of change 704). */
+  excludedRoles?: readonly RoleKey[];
   /** The i18n key of the title the header shows for this screen (design D2 of change 0010). */
   titleKey?: string;
   /** The side menu entry of this screen; a route without one is not listed. */
   menu?: { labelKey: string; icon: SvgIconComponent };
+  /** The user menu entry of this screen, listed above "Log out" for the users who may open it. */
+  userMenu?: { labelKey: string; icon: SvgIconComponent };
 }
 
 /** The screens of ERAS v3. Each module change adds its routes here, with the roles its spec gives them. */
@@ -36,6 +42,18 @@ export const appRoutes: AppRoute[] = [
     titleKey: 'shell.titles.home',
     menu: { labelKey: 'shell.menu.home', icon: HomeRoundedIcon },
   },
+  {
+    path: '/account-and-information',
+    element: <AccountInformationPage />,
+    // Every signed-in user, Guest included, as in v2; the Professional waits for ERAS#705 (AC-3, AC-19, AC-20).
+    roles: [],
+    excludedRoles: ['professional'],
+    titleKey: 'shell.titles.accountInformation',
+    userMenu: {
+      labelKey: 'shell.userMenuItems.accountInformation',
+      icon: PersonIcon,
+    },
+  },
 ];
 
 /**
@@ -49,7 +67,11 @@ export function buildRouteObjects(routes: readonly AppRoute[]): RouteObject[] {
       children: [
         ...routes.map(route => ({
           path: route.path,
-          element: <RoleGuard roles={route.roles}>{route.element}</RoleGuard>,
+          element: (
+            <RoleGuard roles={route.roles} excludedRoles={route.excludedRoles}>
+              {route.element}
+            </RoleGuard>
+          ),
           handle: { titleKey: route.titleKey },
         })),
         { path: '/access-denied', element: <AccessDeniedPage /> },

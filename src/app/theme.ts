@@ -33,6 +33,97 @@ export interface LabelPalette {
   };
   /** The shell, as v2 draws it (design D7 of change 0010), from v2's sidebar, layout and header-v2 styles. */
   shell: ShellTokens;
+  /** The Account & Information page (change 704), from v2's account-information and profile-* styles. */
+  profile: ProfileTokens;
+  /** A confirmation dialog, as v2's shared ModalDeleteConfirmationComponent draws it. */
+  confirmDialog: ConfirmDialogTokens;
+}
+
+/** v2's modal-delete-confirmation.component.scss, with v2's .delete-confirmation-modal panel radius. */
+export interface ConfirmDialogTokens {
+  width: string;
+  radius: string;
+  fontFamily: string;
+  divider: string;
+  header: {
+    background: string;
+    padding: string;
+    color: string;
+    size: string;
+    lineHeight: string;
+    weight: number;
+    letterSpacing: string;
+  };
+  body: {
+    background: string;
+    padding: string;
+    gap: string;
+    color: string;
+    size: string;
+    lineHeight: string;
+    iconSize: string;
+    iconColor: string;
+  };
+  footer: { background: string; padding: string; gap: string };
+  button: {
+    height: string;
+    padding: string;
+    radius: string;
+    size: string;
+    lineHeight: string;
+    weight: number;
+    cancel: string;
+    cancelHover: string;
+    confirm: string;
+    confirmHover: string;
+    confirmText: string;
+    focus: string;
+  };
+}
+
+/** A soft icon square of the profile summary: its background and its icon color. */
+export type ProfileTone = 'blue' | 'green' | 'purple';
+
+/** The Account & Information page of v3: colours, sizes and weights copied from v2. */
+export interface ProfileTokens {
+  page: { padding: string; gap: string };
+  section: {
+    background: string;
+    padding: string;
+    radius: string;
+    /** v2's .container: the profile card column never narrower than this on a wide screen. */
+    minCardWidth: string;
+  };
+  text: { primary: string; secondary: string; about: string };
+  divider: string;
+  label: {
+    size: string;
+    weight: number;
+    letterSpacing: string;
+  };
+  value: { size: string; weight: number; tileWeight: number };
+  name: { size: string; lineHeight: string; weight: number };
+  email: { size: string; lineHeight: string };
+  aboutLineHeight: string;
+  avatar: {
+    size: string;
+    fontSize: string;
+    text: string;
+    /** v2's AVATAR_COLORS: the avatar background is picked from these by a hash of the name. */
+    colors: readonly string[];
+    dot: { size: string; color: string; border: string; offset: string };
+  };
+  tile: {
+    size: string;
+    radius: string;
+    iconSize: string;
+    tones: Record<ProfileTone, LabelColors>;
+  };
+  readonly: { border: string; text: string };
+  /** v2's mat-flat-button (Material 3 filled button): a pill 40px high. */
+  button: { height: string; radius: string; paddingX: string };
+  /** v2's .state-container: the room the loading indicator and the load error take. */
+  stateMinHeight: string;
 }
 
 /** The side menu and header of the v3 shell: colours, sizes and weights copied from v2. */
@@ -137,6 +228,102 @@ const labels: LabelPalette = {
       avatarSize: '32px',
       avatarImageWidth: '23px',
       avatarImageHeight: '21px',
+    },
+  },
+  // v2: account-information, profile-card, profile-summary and profile-edit-form .component.scss, and
+  // core/constants/avatarColors.ts. Font sizes resolve v2's --font-size-* tokens (_theme-fonts.scss).
+  profile: {
+    page: { padding: '24px 0 16px', gap: '24px' },
+    section: {
+      background: '#FFFFFF',
+      padding: '32px',
+      radius: '16px',
+      minCardWidth: '320px',
+    },
+    text: { primary: '#1E293B', secondary: '#64748B', about: '#475569' },
+    divider: '#F3F4F6',
+    label: { size: '12px', weight: 600, letterSpacing: '0.04em' },
+    value: { size: '14px', weight: 500, tileWeight: 600 },
+    name: { size: '24px', lineHeight: '36px', weight: 700 },
+    email: { size: '14px', lineHeight: '21px' },
+    aboutLineHeight: '22px',
+    avatar: {
+      size: '96px',
+      fontSize: '24px',
+      text: '#FFFFFF',
+      colors: [
+        '#EF4444',
+        '#F97316',
+        '#F59E0B',
+        '#84CC16',
+        '#10B981',
+        '#06B6D4',
+        '#3B82F6',
+        '#6366F1',
+        '#A855F7',
+        '#EC4899',
+      ],
+      dot: {
+        size: '16px',
+        color: '#22C55E',
+        border: '2px solid #FFFFFF',
+        offset: '2px',
+      },
+    },
+    tile: {
+      size: '40px',
+      radius: '10px',
+      iconSize: '22px',
+      tones: {
+        blue: { background: '#DBEAFE', text: '#2563EB' },
+        green: { background: '#D1FAE5', text: '#047857' },
+        purple: { background: '#F3E8FF', text: '#9333EA' },
+      },
+    },
+    readonly: { border: '#E2E8F0', text: '#94A3B8' },
+    button: { height: '40px', radius: '20px', paddingX: '24px' },
+    stateMinHeight: '160px',
+  },
+  // v2: shared/components/modals/modal-delete-confirmation (Inter; --font-size-large 16px, --font-size-medium 14px,
+  // --primary-700 #117473), 418px wide as UnsavedChangesGuardService opens it, radius from styles/utils/_forms.scss.
+  confirmDialog: {
+    width: '418px',
+    radius: '8px',
+    fontFamily: "'Inter', sans-serif",
+    divider: '#E5E7EB',
+    header: {
+      background: '#FFFFFF',
+      padding: '20px 32px',
+      color: '#111827',
+      size: '16px',
+      lineHeight: '20px',
+      weight: 600,
+      letterSpacing: '-0.01em',
+    },
+    body: {
+      background: '#F9FAFB',
+      padding: '24px',
+      gap: '16px',
+      color: '#4F4F4F',
+      size: '16px',
+      lineHeight: '24px',
+      iconSize: '32px',
+      iconColor: '#DF1B1B',
+    },
+    footer: { background: '#FFFFFF', padding: '16px 24px', gap: '8px' },
+    button: {
+      height: '36.5px',
+      padding: '8px 24px',
+      radius: '30px',
+      size: '14px',
+      lineHeight: '20px',
+      weight: 500,
+      cancel: '#117473',
+      cancelHover: '#F9FAFB',
+      confirm: '#DF1B1B',
+      confirmHover: '#B71010',
+      confirmText: '#FFFFFF',
+      focus: '#117473',
     },
   },
 };
