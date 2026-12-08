@@ -98,6 +98,25 @@ export const en = {
       required: '{{field}} is required.',
       maxLength: '{{field}} must have at most {{max}} characters.',
     },
+    professional: {
+      region: 'Professional information',
+      loadError: "We couldn't load the professional information.",
+      position: 'Position',
+      faculty: 'Faculty',
+      officeHours: 'Office Hours',
+      activeInterventions: 'Active Interventions',
+      subjectsTaught: 'Subjects Taught',
+      courses: 'Courses Currently Teaching',
+      courseCode: 'Course Code',
+      courseName: 'Course Name',
+      editLabel: 'Edit professional info',
+      fields: {
+        subjectsTaught: 'Subjects Taught (comma separated)',
+        courses: 'Courses (one per line: CODE - Course Name)',
+      },
+      saveError:
+        'Your professional information could not be saved. Please try again.',
+    },
     unsaved: {
       warning: 'Warning',
       title: 'Unsaved changes',

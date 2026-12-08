@@ -45,9 +45,8 @@ export const appRoutes: AppRoute[] = [
   {
     path: '/account-and-information',
     element: <AccountInformationPage />,
-    // Every signed-in user, Guest included, as in v2; the Professional waits for ERAS#705 (AC-3, AC-19, AC-20).
+    // Every signed-in user, Guest and Professional included, as in v2 (change 705, AC-1..AC-5).
     roles: [],
-    excludedRoles: ['professional'],
     titleKey: 'shell.titles.accountInformation',
     userMenu: {
       labelKey: 'shell.userMenuItems.accountInformation',

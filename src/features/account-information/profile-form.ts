@@ -24,7 +24,14 @@ export interface ProfileFormMessages {
   maxLength: (field: string, max: number) => string;
 }
 
-export function createProfileFormSchema(messages: ProfileFormMessages) {
+/**
+ * The form's rules. Without `showPosition` (a Professional, whose position is edited in the professional info
+ * section) the schema has no position, so none is sent (design D5, AC-21).
+ */
+export function createProfileFormSchema(
+  messages: ProfileFormMessages,
+  showPosition = true
+) {
   const text = (name: keyof ProfileFormValues) => {
     const max = PROFILE_FIELD_MAX[name];
     return z
@@ -34,22 +41,31 @@ export function createProfileFormSchema(messages: ProfileFormMessages) {
   };
   const required = (name: keyof ProfileFormValues) =>
     text(name).min(1, messages.required(messages.labels[name]));
-  return z.object({
+  const fields = {
     employeeId: required('employeeId'),
     department: required('department'),
     phone: required('phone'),
-    position: text('position'),
     about: text('about'),
-  }) satisfies z.ZodType<ProfileFormValues>;
+  };
+  return (
+    showPosition
+      ? z.object({ ...fields, position: text('position') })
+      : z.object(fields)
+  ) satisfies z.ZodType<ProfileFormValues>;
 }
 
 /** The form's starting values: the saved ones, with an empty text for a missing value. */
-export function profileFormValues(profile: MyProfile): ProfileFormValues {
-  return {
+export function profileFormValues(
+  profile: MyProfile,
+  showPosition = true
+): ProfileFormValues {
+  const values: ProfileFormValues = {
     employeeId: profile.employeeId ?? '',
     department: profile.department ?? '',
     phone: profile.phone ?? '',
-    position: profile.position ?? '',
     about: profile.about ?? '',
   };
+  return showPosition
+    ? { ...values, position: profile.position ?? '' }
+    : values;
 }

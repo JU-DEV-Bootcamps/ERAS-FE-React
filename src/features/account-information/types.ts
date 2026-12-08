@@ -19,11 +19,39 @@ export interface MyProfile {
   activeInterventionsCount?: number | undefined;
 }
 
+/** A course a professional teaches. */
+export interface ProfessionalCourse {
+  code: string;
+  name: string;
+}
+
+/**
+ * A professional's own professional profile. Mirrors, read only: ERAS-BE ProfessionalProfileDTO
+ * (GET users/me/professional-profile). Empty texts may be null or missing; missing lists mean none (AC-8).
+ */
+export interface ProfessionalProfile {
+  position?: string | null | undefined;
+  faculty?: string | null | undefined;
+  officeHours?: string | null | undefined;
+  subjectsTaught: string[];
+  courses: ProfessionalCourse[];
+}
+
+/** What a professional saves as a whole, position included. Mirrors UpdateProfessionalProfileRequest. */
+export interface UpdateMyProfessionalProfileBody {
+  position: string;
+  faculty: string;
+  officeHours: string;
+  subjectsTaught: string[];
+  courses: ProfessionalCourse[];
+}
+
 /** The fields the user edits; name, email and role are never sent (AC-10). */
 export interface UpdateMyProfileBody {
   employeeId: string;
   department: string;
   phone: string;
-  position: string;
+  /** Left out for a Professional, whose position is saved with the professional profile (AC-21). */
+  position?: string;
   about: string;
 }

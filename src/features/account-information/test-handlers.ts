@@ -2,7 +2,12 @@
 // its scenario with server.use().
 import { http, HttpResponse } from 'msw';
 
-import type { MyProfile, UpdateMyProfileBody } from './types';
+import type {
+  MyProfile,
+  ProfessionalProfile,
+  UpdateMyProfessionalProfileBody,
+  UpdateMyProfileBody,
+} from './types';
 
 export function profile(overrides: Partial<MyProfile> = {}): MyProfile {
   return {
@@ -46,6 +51,47 @@ export function updateHandler(bodies: UpdateMyProfileBody[], status = 200) {
       ? HttpResponse.json({})
       : HttpResponse.json({ message: 'failed' }, { status });
   });
+}
+
+/** The professional profile of a Professional, as v2's tests build it. */
+export function professionalProfile(
+  overrides: Partial<ProfessionalProfile> = {}
+): ProfessionalProfile {
+  return {
+    position: 'Professor of Computer Science',
+    faculty: 'Engineering',
+    officeHours: 'Mon 9:00-11:00',
+    subjectsTaught: ['Algorithms', 'Databases'],
+    courses: [{ code: 'CS101', name: 'Intro to Programming' }],
+    ...overrides,
+  };
+}
+
+export function professionalProfileHandler(
+  answer: ProfessionalProfile = professionalProfile(),
+  calls?: CallLog
+) {
+  return http.get('*/api/v1/users/me/professional-profile', () => {
+    calls?.push('GET /users/me/professional-profile');
+    return HttpResponse.json(answer);
+  });
+}
+
+/** Records each professional profile the page saves; answers with `status` (200 by default). */
+export function updateProfessionalHandler(
+  bodies: UpdateMyProfessionalProfileBody[],
+  status = 200
+) {
+  return http.put(
+    '*/api/v1/users/me/professional-profile',
+    async ({ request }) => {
+      const body = (await request.json()) as UpdateMyProfessionalProfileBody;
+      bodies.push(body);
+      return status === 200
+        ? HttpResponse.json(body)
+        : HttpResponse.json({ message: 'failed' }, { status });
+    }
+  );
 }
 
 /** The default answers of the page: sync and the profile of Ana Rojas. */

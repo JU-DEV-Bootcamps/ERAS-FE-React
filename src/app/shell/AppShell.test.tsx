@@ -15,6 +15,10 @@ import {
   vi,
 } from 'vitest';
 
+import {
+  accountHandlers,
+  professionalProfileHandler,
+} from '../../features/account-information/test-handlers';
 import { homeHandlers } from '../../features/home/test-handlers';
 import { setViewportWidth } from '../../test/media';
 import { renderWithProviders } from '../../test/render';
@@ -136,9 +140,10 @@ describe('AppShell', () => {
     expect(logout).toHaveBeenCalledOnce();
   });
 
-  it('[704-port-account-information-to-v3/AC-3] a professional has no Account and Information option', async () => {
+  it('[705-port-professional-account-information-to-v3/AC-3] a professional opens the page from the user menu', async () => {
     setViewportWidth(1280);
-    await renderWithProviders({
+    server.use(...accountHandlers(), professionalProfileHandler());
+    const { router } = await renderWithProviders({
       roles: ['ERAS Professional'],
       userName: 'Pablo Professional',
       path: '/home',
@@ -147,15 +152,16 @@ describe('AppShell', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'User menu' })
     );
-    const menu = await screen.findByRole('menu');
-    expect(within(menu).getByText('Pablo Professional')).toBeInTheDocument();
-    expect(within(menu).getByText('ERAS Professional')).toBeInTheDocument();
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Account and Information' })
+    );
+
+    expect(router.state.location.pathname).toBe('/account-and-information');
     expect(
-      within(menu).getByRole('menuitem', { name: 'Log out' })
+      within(screen.getByRole('banner')).getByRole('heading', {
+        name: 'Account & Information',
+      })
     ).toBeInTheDocument();
-    expect(
-      within(menu).queryByRole('menuitem', { name: 'Account and Information' })
-    ).not.toBeInTheDocument();
   });
 
   it('[0010-add-v3-shell/AC-7] shows no Log out outside the user menu on Home', async () => {
