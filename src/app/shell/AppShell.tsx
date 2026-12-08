@@ -58,6 +58,7 @@ export function AppShell({ routes }: AppShellProps) {
       )}
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
         <AppHeader
+          routes={routes}
           isWide={isWide}
           onOpenMenu={() => {
             setOpenedAt(location.key);

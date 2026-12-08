@@ -66,6 +66,47 @@ export const es: Translation = {
       inactive: 'INACTIVO',
     },
   },
+  accountInformation: {
+    profileRegion: 'Perfil',
+    summaryRegion: 'Resumen',
+    loading: 'Cargando…',
+    loadError: 'No se pudo cargar la información del perfil.',
+    avatar: 'Avatar de {{name}}',
+    online: 'En línea',
+    empty: '—',
+    fields: {
+      name: 'Nombre',
+      email: 'Correo electrónico',
+      employeeId: 'ID de empleado',
+      department: 'Departamento',
+      phone: 'Teléfono',
+      role: 'Rol',
+      position: 'Cargo',
+      about: 'Acerca de',
+    },
+    summary: {
+      position: 'Cargo',
+      activeAssessments: 'Evaluaciones activas',
+      activeInterventions: 'Intervenciones activas',
+      ongoing: '{{count}} en curso',
+    },
+    edit: {
+      edit: 'Editar',
+      editLabel: 'Editar perfil',
+      save: 'Guardar',
+      cancel: 'Cancelar',
+      saveError: 'No se pudo guardar el perfil.',
+      required: 'El campo {{field}} es obligatorio.',
+      maxLength: 'El campo {{field}} admite como máximo {{max}} caracteres.',
+    },
+    unsaved: {
+      warning: 'Advertencia',
+      title: 'Cambios sin guardar',
+      message: 'Tiene cambios sin guardar. Si sale ahora, se perderán.',
+      discard: 'Descartar cambios',
+      keep: 'Seguir editando',
+    },
+  },
   accessDenied: {
     title: 'Acceso denegado',
     message: 'No tiene permiso para abrir esta página.',
@@ -83,8 +124,12 @@ export const es: Translation = {
     menu: {
       home: 'Inicio',
     },
+    userMenuItems: {
+      accountInformation: 'Cuenta e información',
+    },
     titles: {
       home: 'Inicio',
+      accountInformation: 'Cuenta e información',
     },
     roles: {
       administrator: 'Administrador de ERAS',

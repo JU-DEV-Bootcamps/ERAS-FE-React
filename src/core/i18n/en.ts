@@ -65,6 +65,47 @@ export const en = {
       inactive: 'INACTIVE',
     },
   },
+  accountInformation: {
+    profileRegion: 'Profile',
+    summaryRegion: 'Summary',
+    loading: 'Loading…',
+    loadError: "We couldn't load the profile information.",
+    avatar: '{{name}} avatar',
+    online: 'Online',
+    empty: '—',
+    fields: {
+      name: 'Name',
+      email: 'Email',
+      employeeId: 'Employee ID',
+      department: 'Department',
+      phone: 'Phone',
+      role: 'Role',
+      position: 'Position',
+      about: 'About',
+    },
+    summary: {
+      position: 'Position',
+      activeAssessments: 'Active assessments',
+      activeInterventions: 'Active interventions',
+      ongoing: '{{count}} Ongoing',
+    },
+    edit: {
+      edit: 'Edit',
+      editLabel: 'Edit profile',
+      save: 'Save',
+      cancel: 'Cancel',
+      saveError: "We couldn't save the profile.",
+      required: '{{field}} is required.',
+      maxLength: '{{field}} must have at most {{max}} characters.',
+    },
+    unsaved: {
+      warning: 'Warning',
+      title: 'Unsaved changes',
+      message: 'You have unsaved changes. If you leave now, they will be lost.',
+      discard: 'Discard changes',
+      keep: 'Keep editing',
+    },
+  },
   accessDenied: {
     title: 'Access denied',
     message: 'You do not have permission to open this page.',
@@ -82,8 +123,12 @@ export const en = {
     menu: {
       home: 'Home',
     },
+    userMenuItems: {
+      accountInformation: 'Account and Information',
+    },
     titles: {
       home: 'Home',
+      accountInformation: 'Account & Information',
     },
     roles: {
       administrator: 'ERAS Administrator',

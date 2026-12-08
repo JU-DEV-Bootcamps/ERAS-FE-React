@@ -66,6 +66,48 @@ export const ptBR: Translation = {
       inactive: 'INATIVO',
     },
   },
+  accountInformation: {
+    profileRegion: 'Perfil',
+    summaryRegion: 'Resumo',
+    loading: 'Carregando…',
+    loadError: 'Não foi possível carregar as informações do perfil.',
+    avatar: 'Avatar de {{name}}',
+    online: 'On-line',
+    empty: '—',
+    fields: {
+      name: 'Nome',
+      email: 'E-mail',
+      employeeId: 'ID de funcionário',
+      department: 'Departamento',
+      phone: 'Telefone',
+      role: 'Função',
+      position: 'Cargo',
+      about: 'Sobre',
+    },
+    summary: {
+      position: 'Cargo',
+      activeAssessments: 'Avaliações ativas',
+      activeInterventions: 'Intervenções ativas',
+      ongoing: '{{count}} em andamento',
+    },
+    edit: {
+      edit: 'Editar',
+      editLabel: 'Editar perfil',
+      save: 'Salvar',
+      cancel: 'Cancelar',
+      saveError: 'Não foi possível salvar o perfil.',
+      required: 'O campo {{field}} é obrigatório.',
+      maxLength: 'O campo {{field}} aceita no máximo {{max}} caracteres.',
+    },
+    unsaved: {
+      warning: 'Aviso',
+      title: 'Alterações não salvas',
+      message:
+        'Você tem alterações não salvas. Se sair agora, elas serão perdidas.',
+      discard: 'Descartar alterações',
+      keep: 'Continuar editando',
+    },
+  },
   accessDenied: {
     title: 'Acesso negado',
     message: 'Você não tem permissão para abrir esta página.',
@@ -83,8 +125,12 @@ export const ptBR: Translation = {
     menu: {
       home: 'Início',
     },
+    userMenuItems: {
+      accountInformation: 'Conta e informações',
+    },
     titles: {
       home: 'Início',
+      accountInformation: 'Conta e informações',
     },
     roles: {
       administrator: 'Administrador do ERAS',

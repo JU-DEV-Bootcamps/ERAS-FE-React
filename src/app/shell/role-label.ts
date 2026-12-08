@@ -1,4 +1,4 @@
-import type { RoleNames } from '../../core/auth/access';
+import { primaryRole, type RoleNames } from '../../core/auth/access';
 
 export type RoleLabelKey =
   | 'shell.roles.administrator'
@@ -14,10 +14,5 @@ export function roleLabelKey(
   userRoles: readonly string[],
   roleNames: RoleNames
 ): RoleLabelKey {
-  if (userRoles.includes(roleNames.administrator))
-    return 'shell.roles.administrator';
-  if (userRoles.includes(roleNames.officer)) return 'shell.roles.officer';
-  if (userRoles.includes(roleNames.professional))
-    return 'shell.roles.professional';
-  return 'shell.roles.guest';
+  return `shell.roles.${primaryRole(userRoles, roleNames)}`;
 }

@@ -136,6 +136,28 @@ describe('AppShell', () => {
     expect(logout).toHaveBeenCalledOnce();
   });
 
+  it('[704-port-account-information-to-v3/AC-3] a professional has no Account and Information option', async () => {
+    setViewportWidth(1280);
+    await renderWithProviders({
+      roles: ['ERAS Professional'],
+      userName: 'Pablo Professional',
+      path: '/home',
+    });
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'User menu' })
+    );
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText('Pablo Professional')).toBeInTheDocument();
+    expect(within(menu).getByText('ERAS Professional')).toBeInTheDocument();
+    expect(
+      within(menu).getByRole('menuitem', { name: 'Log out' })
+    ).toBeInTheDocument();
+    expect(
+      within(menu).queryByRole('menuitem', { name: 'Account and Information' })
+    ).not.toBeInTheDocument();
+  });
+
   it('[0010-add-v3-shell/AC-7] shows no Log out outside the user menu on Home', async () => {
     setViewportWidth(1280);
     await renderWithProviders({ roles: ['ERAS Administrator'], path: '/home' });

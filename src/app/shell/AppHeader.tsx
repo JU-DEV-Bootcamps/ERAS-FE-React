@@ -5,6 +5,8 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { useMatches } from 'react-router';
 
+import type { AppRoute } from '../routing/routes';
+
 import { useSession } from '../session';
 import { roleLabelKey } from './role-label';
 import { UserMenu } from './UserMenu';
@@ -19,13 +21,15 @@ function titleKeyOf(handle: unknown): string | undefined {
 
 /** The header: the current screen's title, the signed-in user and the user menu (design D2, D4, D5). */
 interface AppHeaderProps {
+  /** The screens of v3; the user menu lists the ones that declare a user menu entry. */
+  routes: readonly AppRoute[];
   /** A screen of 768px or more: no menu button, and the name and role are shown (design D3, D4). */
   isWide: boolean;
   /** Opens the side menu over the content on a small screen. */
   onOpenMenu: () => void;
 }
 
-export function AppHeader({ isWide, onOpenMenu }: AppHeaderProps) {
+export function AppHeader({ routes, isWide, onOpenMenu }: AppHeaderProps) {
   const { t } = useTranslation();
   const { userName, roles, roleNames } = useSession();
   const titleKey = useMatches()
@@ -95,7 +99,7 @@ export function AppHeader({ isWide, onOpenMenu }: AppHeaderProps) {
           </Typography>
         </Box>
       )}
-      <UserMenu />
+      <UserMenu routes={routes} />
     </Box>
   );
 }
