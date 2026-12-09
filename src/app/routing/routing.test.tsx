@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import type { i18n } from 'i18next';
@@ -101,15 +101,20 @@ describe('route table and role guard', () => {
     ).toBeInTheDocument();
   });
 
-  it('[704-port-account-information-to-v3/AC-19] a professional who opens the address gets access denied without a profile request', async () => {
+  it('[705-port-professional-account-information-to-v3/AC-4] a professional who opens the address gets the page and its profile request', async () => {
     await renderWithProviders({
       roles: ['ERAS Professional'],
       path: '/account-and-information',
     });
 
     expect(
-      await screen.findByRole('heading', { name: 'Access denied' })
+      await screen.findByRole('region', { name: 'Profile' })
     ).toBeInTheDocument();
-    expect(requests).not.toContain('GET /api/v1/users/me/profile');
+    expect(
+      screen.queryByRole('heading', { name: 'Access denied' })
+    ).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(requests).toContain('GET /api/v1/users/me/profile');
+    });
   });
 });

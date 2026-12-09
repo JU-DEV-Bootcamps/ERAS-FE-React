@@ -16,6 +16,8 @@ import { setViewportWidth } from '../../test/media';
 import { renderWithProviders } from '../../test/render';
 import {
   accountHandlers,
+  professionalProfile,
+  professionalProfileHandler,
   profile,
   profileHandler,
   type CallLog,
@@ -36,6 +38,7 @@ afterAll(() => {
 
 const OFFICER = 'ERAS Student Services Officer';
 const ADMINISTRATOR = 'ERAS Administrator';
+const PROFESSIONAL = 'ERAS Professional';
 
 /** Starts on a page that calls no endpoint, opens the user menu and picks "Account and Information". */
 async function openFromUserMenu(roles: readonly string[]) {
@@ -62,6 +65,10 @@ function summaryPanel() {
   return screen.findByRole('region', { name: 'Summary' });
 }
 
+function professionalSection() {
+  return screen.findByRole('region', { name: 'Professional information' });
+}
+
 /** The grid that holds the profile card and the summary panel. */
 async function layout() {
   const card = await profileCard();
@@ -75,7 +82,7 @@ function header() {
 }
 
 describe('AccountInformationPage', () => {
-  it('[704-port-account-information-to-v3/AC-1] an officer opens the page from the user menu', async () => {
+  it('[705-port-professional-account-information-to-v3/AC-1] an officer opens the page from the user menu', async () => {
     const { router } = await openFromUserMenu([OFFICER]);
 
     expect(router.state.location.pathname).toBe('/account-and-information');
@@ -85,7 +92,7 @@ describe('AccountInformationPage', () => {
     expect(await screen.findByText('Ana Rojas')).toBeInTheDocument();
   });
 
-  it('[704-port-account-information-to-v3/AC-2] an administrator opens the page from the user menu', async () => {
+  it('[705-port-professional-account-information-to-v3/AC-2] an administrator opens the page from the user menu', async () => {
     const { router } = await openFromUserMenu([ADMINISTRATOR]);
 
     expect(router.state.location.pathname).toBe('/account-and-information');
@@ -95,7 +102,7 @@ describe('AccountInformationPage', () => {
     expect(await screen.findByText('Ana Rojas')).toBeInTheDocument();
   });
 
-  it('[704-port-account-information-to-v3/AC-20] a guest opens the page with the card and the summary', async () => {
+  it('[705-port-professional-account-information-to-v3/AC-5] a guest opens the page with the card and the summary', async () => {
     const { router } = await openFromUserMenu([]);
 
     expect(router.state.location.pathname).toBe('/account-and-information');
@@ -261,6 +268,140 @@ describe('AccountInformationPage', () => {
     expect(
       within(await summaryPanel()).getByRole('group', { name: 'Position' })
     ).toHaveTextContent('—');
+  });
+
+  it('[705-port-professional-account-information-to-v3/AC-6] a professional sees the professional info instead of the summary', async () => {
+    server.use(
+      profileHandler(
+        profile({ role: PROFESSIONAL, activeInterventionsCount: 7 })
+      ),
+      professionalProfileHandler()
+    );
+
+    await openPage([PROFESSIONAL]);
+
+    const section = await professionalSection();
+    const tiles: [string, string][] = [
+      ['Position', 'Professor of Computer Science'],
+      ['Faculty', 'Engineering'],
+      ['Office Hours', 'Mon 9:00-11:00'],
+      ['Active Interventions', '7'],
+    ];
+    for (const [name, value] of tiles) {
+      expect(
+        await within(section).findByRole('group', { name })
+      ).toHaveTextContent(value);
+    }
+    const subjects = within(section).getByRole('list', {
+      name: 'Subjects Taught',
+    });
+    expect(
+      within(subjects)
+        .getAllByRole('listitem')
+        .map(item => item.textContent)
+    ).toEqual(['Algorithms', 'Databases']);
+    const courses = within(section).getByRole('table', {
+      name: 'Courses Currently Teaching',
+    });
+    const row = within(courses).getByRole('row', {
+      name: 'CS101 Intro to Programming',
+    });
+    expect(row).toBeInTheDocument();
+    expect(
+      within(section).getByRole('button', { name: 'Edit professional info' })
+    ).toHaveTextContent('Edit');
+    expect(
+      screen.queryByRole('region', { name: 'Summary' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('[705-port-professional-account-information-to-v3/AC-7] an officer sees the summary and no professional info request', async () => {
+    const calls: CallLog = [];
+    server.use(professionalProfileHandler(professionalProfile(), calls));
+
+    await openPage([OFFICER]);
+
+    expect(
+      await within(await summaryPanel()).findByRole('group', {
+        name: 'Position',
+      })
+    ).toHaveTextContent('Coordinator');
+    expect(
+      screen.queryByRole('region', { name: 'Professional information' })
+    ).not.toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+
+  it('[705-port-professional-account-information-to-v3/AC-8] empty professional info shows dashes and no subjects or courses', async () => {
+    server.use(
+      profileHandler(profile({ role: PROFESSIONAL })),
+      professionalProfileHandler(
+        professionalProfile({
+          position: null,
+          faculty: '',
+          officeHours: undefined,
+          subjectsTaught: [],
+          courses: [],
+        })
+      )
+    );
+
+    await openPage([PROFESSIONAL]);
+
+    const section = await professionalSection();
+    for (const name of ['Position', 'Faculty', 'Office Hours']) {
+      expect(
+        await within(section).findByRole('group', { name })
+      ).toHaveTextContent('—');
+    }
+    expect(within(section).queryAllByRole('listitem')).toHaveLength(0);
+    expect(within(section).queryAllByRole('cell')).toHaveLength(0);
+  });
+
+  it('[705-port-professional-account-information-to-v3/AC-9] a failed professional info load shows the error and no Edit', async () => {
+    server.use(
+      profileHandler(profile({ role: PROFESSIONAL })),
+      http.get('*/api/v1/users/me/professional-profile', () =>
+        HttpResponse.json({ message: 'boom' }, { status: 500 })
+      )
+    );
+
+    await openPage([PROFESSIONAL]);
+
+    const section = await professionalSection();
+    expect(
+      await within(section).findByText(
+        "We couldn't load the professional information."
+      )
+    ).toBeInTheDocument();
+    expect(
+      within(section).queryByRole('button', { name: 'Edit professional info' })
+    ).not.toBeInTheDocument();
+  });
+
+  // Validation round 1 of change 705 (v2 parity, no AC key): v2's panels fill the content area on a wide screen.
+  it('fills the content height on a wide screen and not on a narrow one, as v2', async () => {
+    setViewportWidth(1280);
+    const wide = await openPage();
+    // The screen's height minus the 84px header; jsdom works the calc() out.
+    expect(getComputedStyle((await layout()).grid).minHeight).toBe(
+      `${String(window.innerHeight - 84)}px`
+    );
+    wide.unmount();
+
+    setViewportWidth(390);
+    await openPage();
+    expect(getComputedStyle((await layout()).grid).minHeight).toBe('auto');
+  });
+
+  // Validation round 1 of change 705 (developer's request, no AC key): as much space below the panels as above.
+  it('leaves the same space below the panels as above them', async () => {
+    setViewportWidth(1280);
+    await openPage();
+
+    const style = getComputedStyle((await layout()).grid);
+    expect(style.paddingTop).toBe('24px');
+    expect(style.paddingBottom).toBe(style.paddingTop);
   });
 
   it('[704-port-account-information-to-v3/AC-17] two columns on a wide screen', async () => {

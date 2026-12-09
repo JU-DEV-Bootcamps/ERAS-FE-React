@@ -1,5 +1,6 @@
 import {
   screen,
+  waitFor,
   waitForElementToBeRemoved,
   within,
 } from '@testing-library/react';
@@ -9,7 +10,13 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '../../test/render';
-import { accountHandlers, profile, updateHandler } from './test-handlers';
+import {
+  accountHandlers,
+  professionalProfileHandler,
+  profile,
+  profileHandler,
+  updateHandler,
+} from './test-handlers';
 import type { UpdateMyProfileBody } from './types';
 
 const server = setupServer(...accountHandlers());
@@ -37,12 +44,11 @@ async function changePhoneAndCancel(card: HTMLElement) {
   await userEvent.click(within(card).getByRole('button', { name: 'Cancel' }));
 }
 
-/** Opens the page as an Officer and chooses "Edit" on the profile card. */
-async function startEditing() {
-  await renderWithProviders({
-    roles: ['ERAS Student Services Officer'],
-    path: '/account-and-information',
-  });
+/** Opens the page (as an Officer unless `roles` says otherwise) and chooses "Edit" on the profile card. */
+async function startEditing(
+  roles: readonly string[] = ['ERAS Student Services Officer']
+) {
+  await renderWithProviders({ roles, path: '/account-and-information' });
   await userEvent.click(
     await screen.findByRole('button', { name: 'Edit profile' })
   );
@@ -50,7 +56,7 @@ async function startEditing() {
 }
 
 describe('ProfileEditForm', () => {
-  it('[704-port-account-information-to-v3/AC-10] edit opens the form with the current values', async () => {
+  it('[705-port-professional-account-information-to-v3/AC-17] edit opens the form with the current values', async () => {
     const card = await startEditing();
 
     const editable: [string, string][] = [
@@ -77,7 +83,31 @@ describe('ProfileEditForm', () => {
     }
   });
 
-  it('[704-port-account-information-to-v3/AC-12] save is disabled while a required field is empty', async () => {
+  it("[705-port-professional-account-information-to-v3/AC-21] a professional's profile form has no position and sends none", async () => {
+    // GIVEN a Professional, whose position lives in the professional info section.
+    const bodies: UpdateMyProfileBody[] = [];
+    server.use(
+      profileHandler(profile({ role: 'ERAS Professional' })),
+      professionalProfileHandler(),
+      updateHandler(bodies)
+    );
+    const card = await startEditing(['ERAS Professional']);
+
+    for (const name of ['Employee ID', 'Department', 'Phone', 'About']) {
+      expect(await within(card).findByLabelText(label(name))).toBeEnabled();
+    }
+    expect(
+      within(card).queryByLabelText(label('Position'))
+    ).not.toBeInTheDocument();
+    await userEvent.click(within(card).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]).not.toHaveProperty('position');
+  });
+
+  it('[705-port-professional-account-information-to-v3/AC-19] save is disabled while a required field is empty', async () => {
     const card = await startEditing();
 
     const save = await within(card).findByRole('button', { name: 'Save' });
@@ -87,7 +117,7 @@ describe('ProfileEditForm', () => {
     expect(save).toBeDisabled();
   });
 
-  it('[704-port-account-information-to-v3/AC-11] saved values are shown after saving', async () => {
+  it('[705-port-professional-account-information-to-v3/AC-18] saved values are shown after saving', async () => {
     // GIVEN a backend that stores what is saved and answers it on the next read.
     let stored = profile();
     const bodies: UpdateMyProfileBody[] = [];
@@ -131,7 +161,7 @@ describe('ProfileEditForm', () => {
     ).toHaveTextContent('Lead');
   });
 
-  it('[704-port-account-information-to-v3/AC-13] a failed save keeps the form open with a message', async () => {
+  it('[705-port-professional-account-information-to-v3/AC-20] a failed save keeps the form open with a message', async () => {
     const bodies: UpdateMyProfileBody[] = [];
     server.use(updateHandler(bodies, 500));
     const card = await startEditing();

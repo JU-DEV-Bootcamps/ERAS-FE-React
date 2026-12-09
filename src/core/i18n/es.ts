@@ -99,6 +99,25 @@ export const es: Translation = {
       required: 'El campo {{field}} es obligatorio.',
       maxLength: 'El campo {{field}} admite como máximo {{max}} caracteres.',
     },
+    professional: {
+      region: 'Información profesional',
+      loadError: 'No se pudo cargar la información profesional.',
+      position: 'Cargo',
+      faculty: 'Facultad',
+      officeHours: 'Horario de atención',
+      activeInterventions: 'Intervenciones activas',
+      subjectsTaught: 'Materias que imparte',
+      courses: 'Cursos que imparte actualmente',
+      courseCode: 'Código del curso',
+      courseName: 'Nombre del curso',
+      editLabel: 'Editar información profesional',
+      fields: {
+        subjectsTaught: 'Materias que imparte (separadas por comas)',
+        courses: 'Cursos (uno por línea: CÓDIGO - Nombre del curso)',
+      },
+      saveError:
+        'No se pudo guardar su información profesional. Inténtelo de nuevo.',
+    },
     unsaved: {
       warning: 'Advertencia',
       title: 'Cambios sin guardar',

@@ -5,8 +5,9 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSession } from '../../app/session';
-import { canAccess } from '../../core/auth/access';
+import { canAccess, primaryRole } from '../../core/auth/access';
 import { displayValue } from './display-value';
+import { ProfessionalInfoSection } from './ProfessionalInfoSection';
 import { ProfileCard } from './ProfileCard';
 import { ProfileEditForm } from './ProfileEditForm';
 import { ProfileSummary } from './ProfileSummary';
@@ -56,6 +57,9 @@ export function AccountInformationPage() {
     ['administrator', 'officer', 'professional'],
     roleNames
   );
+  // The first role in v2's order decides, so an Administrator who is also a Professional keeps the summary
+  // (design D2).
+  const isProfessional = primaryRole(roles, roleNames) === 'professional';
   const show = (value: string | null | undefined) =>
     displayValue(value, t('accountInformation.empty'));
   const tokens = theme.palette.labels.profile;
@@ -70,12 +74,18 @@ export function AccountInformationPage() {
           gridTemplateColumns: isWide
             ? `minmax(${tokens.section.minCardWidth}, 1fr) minmax(0, 3fr)`
             : 'minmax(0, 1fr)',
+          // v2's .container fills the content area on a wide screen, so the panels reach the bottom with Edit there;
+          // one column grows with its content (design D7 of change 705).
+          ...(isWide && {
+            minHeight: `calc(100vh - ${theme.palette.labels.shell.header.height})`,
+          }),
         }}
       >
         <Panel label={t('accountInformation.profileRegion')}>
           {isEditing && profile.data ? (
             <ProfileEditForm
               profile={profile.data}
+              showPosition={!isProfessional}
               onSaved={() => {
                 setIsEditing(false);
               }}
@@ -96,9 +106,19 @@ export function AccountInformationPage() {
             />
           )}
         </Panel>
-        <Panel label={t('accountInformation.summaryRegion')}>
-          <ProfileSummary profile={profile.data} show={show} />
-        </Panel>
+        {isProfessional ? (
+          // A Professional sees their professional info in place of the summary, as in v2 (design D2, AC-6).
+          <Panel label={t('accountInformation.professional.region')}>
+            <ProfessionalInfoSection
+              activeInterventions={profile.data?.activeInterventionsCount}
+              show={show}
+            />
+          </Panel>
+        ) : (
+          <Panel label={t('accountInformation.summaryRegion')}>
+            <ProfileSummary profile={profile.data} show={show} />
+          </Panel>
+        )}
       </Box>
     </Box>
   );

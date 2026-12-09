@@ -82,7 +82,38 @@ export interface ConfirmDialogTokens {
 }
 
 /** A soft icon square of the profile summary: its background and its icon color. */
-export type ProfileTone = 'blue' | 'green' | 'purple';
+export type ProfileTone = 'blue' | 'green' | 'purple' | 'yellow';
+
+/** The professional info section of a Professional (change 705), from v2's professional-info styles. */
+export interface ProfessionalTokens {
+  /** Space between the tiles, the subjects and the courses. */
+  gap: string;
+  grid: { rowGap: string; columnGap: string };
+  sectionTitle: {
+    size: string;
+    weight: number;
+    letterSpacing: string;
+    marginBottom: string;
+  };
+  chip: LabelColors & {
+    padding: string;
+    radius: string;
+    size: string;
+    weight: number;
+    gap: string;
+  };
+  table: {
+    headBackground: string;
+    headPadding: string;
+    headSize: string;
+    headWeight: number;
+    cellPadding: string;
+    cellSize: string;
+    cellBorder: string;
+    radius: string;
+    codeWeight: number;
+  };
+}
 
 /** The Account & Information page of v3: colours, sizes and weights copied from v2. */
 export interface ProfileTokens {
@@ -124,6 +155,7 @@ export interface ProfileTokens {
   button: { height: string; radius: string; paddingX: string };
   /** v2's .state-container: the room the loading indicator and the load error take. */
   stateMinHeight: string;
+  professional: ProfessionalTokens;
 }
 
 /** The side menu and header of the v3 shell: colours, sizes and weights copied from v2. */
@@ -233,7 +265,8 @@ const labels: LabelPalette = {
   // v2: account-information, profile-card, profile-summary and profile-edit-form .component.scss, and
   // core/constants/avatarColors.ts. Font sizes resolve v2's --font-size-* tokens (_theme-fonts.scss).
   profile: {
-    page: { padding: '24px 0 16px', gap: '24px' },
+    // v2 leaves 16px below; v3 leaves as much below the panels as above (change 705, validation round 1).
+    page: { padding: '24px 0', gap: '24px' },
     section: {
       background: '#FFFFFF',
       padding: '32px',
@@ -278,11 +311,45 @@ const labels: LabelPalette = {
         blue: { background: '#DBEAFE', text: '#2563EB' },
         green: { background: '#D1FAE5', text: '#047857' },
         purple: { background: '#F3E8FF', text: '#9333EA' },
+        // v2's .icon-yellow of the professional info section.
+        yellow: { background: '#FEF9C3', text: '#854D0E' },
       },
     },
     readonly: { border: '#E2E8F0', text: '#94A3B8' },
     button: { height: '40px', radius: '20px', paddingX: '24px' },
     stateMinHeight: '160px',
+    // v2: profile/components/account-information/professional-info (headline smaller 18px, body small 12px,
+    // body medium 14px).
+    professional: {
+      gap: '28px',
+      grid: { rowGap: '24px', columnGap: '32px' },
+      sectionTitle: {
+        size: '18px',
+        weight: 500,
+        letterSpacing: '-0.04em',
+        marginBottom: '16px',
+      },
+      chip: {
+        background: '#DBEAFE',
+        text: '#1E40AF',
+        padding: '6px 14px',
+        radius: '999px',
+        size: '12px',
+        weight: 500,
+        gap: '10px',
+      },
+      table: {
+        headBackground: '#F8FAFC',
+        headPadding: '12px 16px',
+        headSize: '12px',
+        headWeight: 600,
+        cellPadding: '14px 16px',
+        cellSize: '14px',
+        cellBorder: '1px solid #F1F5F9',
+        radius: '8px',
+        codeWeight: 600,
+      },
+    },
   },
   // v2: shared/components/modals/modal-delete-confirmation (Inter; --font-size-large 16px, --font-size-medium 14px,
   // --primary-700 #117473), 418px wide as UnsavedChangesGuardService opens it, radius from styles/utils/_forms.scss.

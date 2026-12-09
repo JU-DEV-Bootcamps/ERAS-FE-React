@@ -99,6 +99,25 @@ export const ptBR: Translation = {
       required: 'O campo {{field}} é obrigatório.',
       maxLength: 'O campo {{field}} aceita no máximo {{max}} caracteres.',
     },
+    professional: {
+      region: 'Informações profissionais',
+      loadError: 'Não foi possível carregar as informações profissionais.',
+      position: 'Cargo',
+      faculty: 'Faculdade',
+      officeHours: 'Horário de atendimento',
+      activeInterventions: 'Intervenções ativas',
+      subjectsTaught: 'Disciplinas ministradas',
+      courses: 'Cursos ministrados atualmente',
+      courseCode: 'Código do curso',
+      courseName: 'Nome do curso',
+      editLabel: 'Editar informações profissionais',
+      fields: {
+        subjectsTaught: 'Disciplinas ministradas (separadas por vírgula)',
+        courses: 'Cursos (um por linha: CÓDIGO - Nome do curso)',
+      },
+      saveError:
+        'Não foi possível salvar suas informações profissionais. Tente novamente.',
+    },
     unsaved: {
       warning: 'Aviso',
       title: 'Alterações não salvas',

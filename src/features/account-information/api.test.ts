@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { ApiError } from '../../core/http/api-error';
 import { createHttpClient } from '../../core/http/http';
-import { getMyProfile } from './api';
+import { getMyProfessionalProfile, getMyProfile } from './api';
 
 const server = setupServer();
 const client = createHttpClient({
@@ -93,5 +93,28 @@ describe('Account information API (design D4)', () => {
       (error: unknown) => error
     );
     expect(failure).toBeInstanceOf(ApiError);
+  });
+
+  it('reads a professional profile with no subjects or courses as empty lists', async () => {
+    server.use(
+      http.get('*/api/v1/users/me/professional-profile', () =>
+        HttpResponse.json({
+          position: null,
+          faculty: 'Engineering',
+          officeHours: null,
+          subjectsTaught: null,
+        })
+      )
+    );
+
+    const profile = await getMyProfessionalProfile(client, signal);
+
+    expect(profile).toEqual({
+      position: null,
+      faculty: 'Engineering',
+      officeHours: null,
+      subjectsTaught: [],
+      courses: [],
+    });
   });
 });

@@ -20,6 +20,8 @@ import { useUpdateMyProfile } from './use-update-my-profile';
 
 interface ProfileEditFormProps {
   profile: MyProfile;
+  /** False for a Professional: their position is edited in the professional info section (design D5, AC-21). */
+  showPosition: boolean;
   /** Called once the profile is saved and read again. */
   onSaved: () => void;
   /** Called when the edit closes without saving: at once, or after "Discard changes" (AC-14, AC-15). */
@@ -45,25 +47,29 @@ function readOnlyStyle(theme: Theme) {
  */
 export function ProfileEditForm({
   profile,
+  showPosition,
   onSaved,
   onCancel,
 }: ProfileEditFormProps) {
   const { t } = useTranslation();
   const schema = useMemo(
     () =>
-      createProfileFormSchema({
-        labels: {
-          employeeId: t('accountInformation.fields.employeeId'),
-          department: t('accountInformation.fields.department'),
-          phone: t('accountInformation.fields.phone'),
-          position: t('accountInformation.fields.position'),
-          about: t('accountInformation.fields.about'),
+      createProfileFormSchema(
+        {
+          labels: {
+            employeeId: t('accountInformation.fields.employeeId'),
+            department: t('accountInformation.fields.department'),
+            phone: t('accountInformation.fields.phone'),
+            position: t('accountInformation.fields.position'),
+            about: t('accountInformation.fields.about'),
+          },
+          required: field => t('accountInformation.edit.required', { field }),
+          maxLength: (field, max) =>
+            t('accountInformation.edit.maxLength', { field, max }),
         },
-        required: field => t('accountInformation.edit.required', { field }),
-        maxLength: (field, max) =>
-          t('accountInformation.edit.maxLength', { field, max }),
-      }),
-    [t]
+        showPosition
+      ),
+    [t, showPosition]
   );
   const save = useUpdateMyProfile();
   const [isConfirming, setIsConfirming] = useState(false);
@@ -73,7 +79,7 @@ export function ProfileEditForm({
     handleSubmit,
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: profileFormValues(profile),
+    defaultValues: profileFormValues(profile, showPosition),
     // Validated as the user types and when a field is left, so an emptied field shows its message (v2 parity).
     mode: 'all',
   });
@@ -145,7 +151,8 @@ export function ProfileEditForm({
           {editable('department', 'accountInformation.fields.department', {
             required: true,
           })}
-          {editable('position', 'accountInformation.fields.position')}
+          {showPosition &&
+            editable('position', 'accountInformation.fields.position')}
           {editable('phone', 'accountInformation.fields.phone', {
             required: true,
           })}
