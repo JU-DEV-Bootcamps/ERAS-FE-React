@@ -49,7 +49,10 @@ export function updateHandler(bodies: UpdateMyProfileBody[], status = 200) {
     bodies.push((await request.json()) as UpdateMyProfileBody);
     return status === 200
       ? HttpResponse.json({})
-      : HttpResponse.json({ message: 'failed' }, { status });
+      : HttpResponse.json(
+          { title: 'Request failed', status, detail: 'failed' },
+          { status }
+        );
   });
 }
 
@@ -89,7 +92,10 @@ export function updateProfessionalHandler(
       bodies.push(body);
       return status === 200
         ? HttpResponse.json(body)
-        : HttpResponse.json({ message: 'failed' }, { status });
+        : HttpResponse.json(
+            { title: 'Request failed', status, detail: 'failed' },
+            { status }
+          );
     }
   );
 }

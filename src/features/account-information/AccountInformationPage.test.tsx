@@ -125,7 +125,10 @@ describe('AccountInformationPage', () => {
         calls.push('GET /users/me/profile');
         return synced
           ? HttpResponse.json(profile())
-          : HttpResponse.json({ message: 'not found' }, { status: 404 });
+          : HttpResponse.json(
+              { title: 'Not Found', status: 404, detail: 'not found' },
+              { status: 404 }
+            );
       })
     );
 
@@ -195,7 +198,14 @@ describe('AccountInformationPage', () => {
   it('[704-port-account-information-to-v3/AC-7] a failed load shows the error and no Edit', async () => {
     server.use(
       http.get('*/api/v1/users/me/profile', () =>
-        HttpResponse.json({ message: 'boom' }, { status: 500 })
+        HttpResponse.json(
+          {
+            title: 'An unexpected error occurred',
+            status: 500,
+            detail: 'boom',
+          },
+          { status: 500 }
+        )
       )
     );
 
@@ -362,7 +372,14 @@ describe('AccountInformationPage', () => {
     server.use(
       profileHandler(profile({ role: PROFESSIONAL })),
       http.get('*/api/v1/users/me/professional-profile', () =>
-        HttpResponse.json({ message: 'boom' }, { status: 500 })
+        HttpResponse.json(
+          {
+            title: 'An unexpected error occurred',
+            status: 500,
+            detail: 'boom',
+          },
+          { status: 500 }
+        )
       )
     );
 

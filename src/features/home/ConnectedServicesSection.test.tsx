@@ -62,7 +62,14 @@ describe('ConnectedServicesSection', () => {
               status: true,
               dateTime: '2026-11-20T10:00:00Z',
             })
-          : HttpResponse.json({ message: 'Unreachable' }, { status: 500 });
+          : HttpResponse.json(
+              {
+                title: 'An unexpected error occurred',
+                status: 500,
+                detail: 'Unreachable',
+              },
+              { status: 500 }
+            );
       })
     );
     await renderWithProviders({

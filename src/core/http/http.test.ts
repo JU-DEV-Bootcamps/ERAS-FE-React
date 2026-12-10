@@ -80,7 +80,12 @@ describe('createHttpClient', () => {
     server.use(
       http.get('*/api/v1/feature-flags', () =>
         HttpResponse.json(
-          { statusCode: 500, message: 'Something failed', detailed: 'trace' },
+          {
+            title: 'An unexpected error occurred',
+            status: 500,
+            detail: 'Something failed',
+            traceId: '00-abc-01',
+          },
           { status: 500 }
         )
       )
