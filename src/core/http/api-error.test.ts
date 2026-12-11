@@ -15,41 +15,71 @@ function axiosErrorWith(status: number, data: unknown): AxiosError {
 }
 
 describe('toApiError', () => {
-  it('reads the error middleware shape and drops its stack trace', () => {
-    const error = toApiError(
-      axiosErrorWith(500, {
-        statusCode: 500,
-        message: 'Something failed',
-        detailed: 'at Eras.Api.Controllers…',
-      })
-    );
-
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error.status).toBe(500);
-    expect(error.message).toBe('Something failed');
-    expect(error.validationErrors).toEqual([]);
-    expect(JSON.stringify(error)).not.toContain('Eras.Api.Controllers');
-    expect(Object.values(error)).not.toContain('at Eras.Api.Controllers…');
-  });
-
-  it('reads the BaseResponse shape with its validation errors', () => {
+  it('[722-return-errors-as-problem-details/AC-11] reads status, detail and errors from a Problem Details error', () => {
+    // GIVEN the API answers 400 with a Problem Details body
     const error = toApiError(
       axiosErrorWith(400, {
-        success: false,
-        message: 'Invalid request',
-        validationErrors: ['Name is required.'],
+        type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
+        title: 'Bad Request',
+        status: 400,
+        detail: 'Evaluation with Name Main already exists',
+        errors: { Name: ['Name is required'] },
+        traceId: '00-abc-01',
       })
     );
 
+    // THEN the API error carries the status, the detail as its message and the field messages
+    expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(400);
-    expect(error.message).toBe('Invalid request');
-    expect(error.validationErrors).toEqual(['Name is required.']);
+    expect(error.message).toBe('Evaluation with Name Main already exists');
+    expect(error.validationErrors).toEqual(['Name is required']);
   });
 
-  it('gives a generic message when the body has none', () => {
-    const error = toApiError(axiosErrorWith(403, 'Forbidden'));
-    expect(error.status).toBe(403);
-    expect(error.message).toBe('The request failed');
+  it('keeps the messages of every field, in order', () => {
+    const error = toApiError(
+      axiosErrorWith(400, {
+        title: 'One or more validation errors occurred.',
+        status: 400,
+        errors: {
+          Name: ['Name is required'],
+          Email: ['Email is invalid', 'Email is too long'],
+        },
+      })
+    );
+
+    expect(error.validationErrors).toEqual([
+      'Name is required',
+      'Email is invalid',
+      'Email is too long',
+    ]);
+  });
+
+  it('never keeps the body of the response', () => {
+    const error = toApiError(
+      axiosErrorWith(500, {
+        title: 'An unexpected error occurred',
+        status: 500,
+        detail:
+          'An internal error has occurred. Please contact your administrator.',
+        traceId: '00-abc-01',
+      })
+    );
+
+    expect(error.status).toBe(500);
+    expect(Object.values(error)).not.toContain('00-abc-01');
+  });
+
+  it('gives a generic message when the body has no detail', () => {
+    expect(
+      toApiError(axiosErrorWith(401, { title: 'Unauthorized', status: 401 }))
+        .message
+    ).toBe('The request failed');
+    expect(toApiError(axiosErrorWith(403, 'Forbidden')).message).toBe(
+      'The request failed'
+    );
+    expect(toApiError(axiosErrorWith(400, { detail: '  ' })).message).toBe(
+      'The request failed'
+    );
   });
 
   it('reports a timeout or a network failure with status 0', () => {

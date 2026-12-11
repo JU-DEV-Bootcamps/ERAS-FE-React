@@ -61,7 +61,12 @@ describe('HomePage', () => {
     // GIVEN: the backend refuses the key figures and the alerts to a user with no ERAS role
     const refused = () =>
       HttpResponse.json(
-        { statusCode: 403, message: 'Forbidden' },
+        {
+          title: 'Forbidden',
+          status: 403,
+          detail: 'Forbidden',
+          traceId: '00-abc-01',
+        },
         { status: 403 }
       );
     server.use(
@@ -108,7 +113,12 @@ describe('HomePage', () => {
     server.use(
       http.get('*/api/v1/dashboard/kpis', () =>
         HttpResponse.json(
-          { statusCode: 500, message: 'Database down', detailed: 'at Eras…' },
+          {
+            title: 'An unexpected error occurred',
+            status: 500,
+            detail: 'Database down',
+            traceId: '00-abc-01',
+          },
           { status: 500 }
         )
       ),
@@ -217,7 +227,12 @@ describe('HomePage', () => {
     server.use(
       http.get('*/api/v1/dashboard/kpis', () =>
         HttpResponse.json(
-          { statusCode: 403, message: 'Forbidden' },
+          {
+            title: 'Forbidden',
+            status: 403,
+            detail: 'Forbidden',
+            traceId: '00-abc-01',
+          },
           { status: 403 }
         )
       )

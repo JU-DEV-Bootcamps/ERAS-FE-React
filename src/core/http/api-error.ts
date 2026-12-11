@@ -1,6 +1,6 @@
-// The one error type of every backend call (ADR-0014). It reads both error shapes of the backend, the error
-// middleware's { statusCode, message, detailed } and BaseResponse { success, message, validationErrors },
-// and never keeps `detailed` (a stack trace) or the raw body.
+// The one error type of every backend call (ADR-0014). Every backend error is Problem Details (RFC 9457, ADR-0018):
+// the message is its `detail` and the validation errors are the messages of its `errors`, field by field. The raw
+// body is never kept.
 import { isAxiosError } from 'axios';
 
 const GENERIC_MESSAGE = 'The request failed';
@@ -28,21 +28,28 @@ function field(body: unknown, key: string): unknown {
     : undefined;
 }
 
+/** The messages of a Problem Details `errors` member ({ field: messages[] }), in order. */
+function fieldMessages(errors: unknown): string[] {
+  if (errors === null || typeof errors !== 'object') return [];
+  return Object.values(errors).flatMap(messages =>
+    Array.isArray(messages)
+      ? messages.filter((item): item is string => typeof item === 'string')
+      : []
+  );
+}
+
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
   if (!isAxiosError(error) || !error.response) {
     return new ApiError(0, GENERIC_MESSAGE, []);
   }
   const body: unknown = error.response.data;
-  const message = field(body, 'message');
-  const validationErrors = field(body, 'validationErrors');
+  const detail = field(body, 'detail');
   return new ApiError(
     error.response.status,
-    typeof message === 'string' && message !== '' ? message : GENERIC_MESSAGE,
-    Array.isArray(validationErrors)
-      ? validationErrors.filter(
-          (item): item is string => typeof item === 'string'
-        )
-      : []
+    typeof detail === 'string' && detail.trim() !== ''
+      ? detail
+      : GENERIC_MESSAGE,
+    fieldMessages(field(body, 'errors'))
   );
 }
