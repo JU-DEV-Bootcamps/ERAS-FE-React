@@ -55,7 +55,12 @@ for (const role of ROLES) {
     // labels change with the realm settings ("Email", "Username or email") and the language.
     await page.goto('/');
     await page.locator('#username').fill(username);
-    await page.locator('#password').fill(password);
+    // Not fill(): the HTML report titles that step `Fill "<value>"`, which would store the password in
+    // playwright-report/. Setting the value through the page shows only "Evaluate" there. Keycloak's form is plain
+    // HTML, so it submits the field's value.
+    await page.locator('#password').evaluate((input, value) => {
+      (input as HTMLInputElement).value = value;
+    }, password);
     await page.locator('#kc-login').click();
 
     await expect(page, `the login of ${role} did not reach Home`).toHaveURL(

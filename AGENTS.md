@@ -16,7 +16,7 @@ npm ci                                   # Node version in .nvmrc
 npm run dev                              # http://localhost:5173, /api proxied to the backend on :8080
 npm run lint                             # ESLint (typescript-eslint strict, react-hooks, jsx-a11y, Prettier)   ← gate
 npm run format                           # rewrite every file with Prettier (.prettierrc.json, as ERAS-FE)
-npm run typecheck                        # tsc --noEmit                                               ← gate
+npm run typecheck                        # tsc --noEmit, then the same for e2e/ (e2e/tsconfig.json)  ← gate
 npm run test:ci                          # all tests once, with coverage (fails under 15% of lines)   ← gate
 npm run build                            # production build in dist/                                  ← gate
 npm audit --audit-level=high             # fails on a high or critical advisory (ADR-0017)            ← gate in CI

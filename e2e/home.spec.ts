@@ -68,17 +68,21 @@ test.describe('Home', SMOKE, () => {
     });
 
     test('stops loading within the default wait', async ({ page }) => {
-      // Expected to fail while the bug above exists. When the follow-up is fixed this test passes, Playwright
-      // reports it as "expected to fail, but passed", and whoever fixed it removes this line and the longer wait.
+      await page.goto('/');
+
+      // What must work regardless of the bug: a failure here is a real regression, reported as a failure.
+      await expect(page).toHaveURL(/\/home$/);
+      await expect(
+        page.getByRole('heading', { name: 'Overview' })
+      ).toBeVisible();
+
+      // Only the wait below is expected to fail while the bug above exists (test.fail() applies from here on).
+      // When the follow-up is fixed, Playwright reports "expected to fail, but passed", and whoever fixed it
+      // removes this line and the longer wait of the test above.
       test.fail(
         true,
         'v3 retries 403 answers for about 7 s; follow-up "Do not retry 4xx answers" (change 727)'
       );
-      await page.goto('/');
-
-      await expect(
-        page.getByRole('heading', { name: 'Overview' })
-      ).toBeVisible();
       await expect(page.getByRole('progressbar')).toHaveCount(0);
     });
   });

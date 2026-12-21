@@ -95,7 +95,10 @@ The `setup` project runs first:
    (git-ignored, rewritten on every run). The app keeps its tokens in memory, so the file holds only Keycloak's
    session cookie.
 
-If the setup fails, no full-stack test runs. The setup records no trace, so no password is ever saved.
+If the setup fails, no full-stack test runs. Full stack records **no trace** (a trace would hold the passwords,
+the real tokens and the Keycloak session); a failed test keeps a screenshot in `test-results/` instead. To debug
+one run, `npm run e2e:fullstack -- --trace on` records traces with that data: keep them on your machine and delete
+them afterwards.
 
 `E2E_BACKEND_URL` changes where the preview sends `/api` (default `http://localhost:5080`); it must stay on
 `localhost`. Set it in the shell or uncomment it in `e2e/.env.e2e`.

@@ -8,14 +8,15 @@ const PORT = 5173;
 // Firefox is optional (it needs `npx playwright install --with-deps firefox`), and Playwright has no "default
 // project" setting, so the Firefox project exists only when the command asks for it: `npm run e2e -- --project=firefox`.
 // The decision is kept in an environment variable because the worker processes load this file again and inherit
-// the environment of the main process, not its arguments.
-const askedForFirefox = process.argv.some(
-  (arg, index, args) =>
-    arg === '--project=firefox' ||
-    (arg === '--project' && args[index + 1] === 'firefox')
-);
-if (askedForFirefox) {
-  process.env['E2E_FIREFOX'] = '1';
+// the environment of the main process, not its arguments. Only the main process decides (Playwright sets
+// TEST_WORKER_INDEX in workers), and it always writes 1 or 0, so a value left in the shell never turns Firefox on.
+if (process.env['TEST_WORKER_INDEX'] === undefined) {
+  const askedForFirefox = process.argv.some(
+    (arg, index, args) =>
+      arg === '--project=firefox' ||
+      (arg === '--project' && args[index + 1] === 'firefox')
+  );
+  process.env['E2E_FIREFOX'] = askedForFirefox ? '1' : '0';
 }
 
 export default defineConfig({

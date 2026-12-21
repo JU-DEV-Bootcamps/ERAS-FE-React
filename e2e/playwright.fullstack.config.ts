@@ -42,7 +42,14 @@ export default defineConfig({
       name: 'fullstack',
       testMatch: /.*\.spec\.ts$/,
       dependencies: ['setup'],
-      use: { ...devices['Desktop Chrome'] },
+      // No trace either: a full-stack trace stores the network log and cookies, so it would hold the real tokens
+      // and the Keycloak session. A screenshot shows what failed without them. To debug locally, ask for a trace
+      // for one run (`npm run e2e:fullstack -- --trace on`) and delete it afterwards; never upload it.
+      use: {
+        ...devices['Desktop Chrome'],
+        trace: 'off',
+        screenshot: 'only-on-failure',
+      },
     },
   ],
 });
