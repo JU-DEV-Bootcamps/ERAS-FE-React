@@ -6,6 +6,12 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# Playwright (E2E): login sessions, reports and results (change 727)
+e2e/.auth/
+playwright-report/
+test-results/
+blob-report/
+
 # local environment (only *.sample files are committed)
 .env
 .env.*

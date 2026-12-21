@@ -16,13 +16,17 @@ npm ci                                   # Node version in .nvmrc
 npm run dev                              # http://localhost:5173, /api proxied to the backend on :8080
 npm run lint                             # ESLint (typescript-eslint strict, react-hooks, jsx-a11y, Prettier)   ← gate
 npm run format                           # rewrite every file with Prettier (.prettierrc.json, as ERAS-FE)
-npm run typecheck                        # tsc --noEmit                                               ← gate
+npm run typecheck                        # tsc --noEmit, then the same for e2e/ (e2e/tsconfig.json)  ← gate
 npm run test:ci                          # all tests once, with coverage (fails under 15% of lines)   ← gate
 npm run build                            # production build in dist/                                  ← gate
 npm audit --audit-level=high             # fails on a high or critical advisory (ADR-0017)            ← gate in CI
 npm test                                 # Vitest in watch mode
 npm test -- run src/features/<feature>   # the tests of one folder, once
+npm run e2e                              # Playwright E2E, mocked mode (fake Keycloak, MSW): needs nothing running
+npm run e2e:fullstack                    # Playwright E2E against the local Keycloak and an E2E backend, on demand only
 ```
+
+The E2E tests (`e2e/`) are not a gate and carry no AC key; how to prepare and run each mode is in `e2e/README.md`.
 
 `npm test` and `npm run test:ci` start Vitest through `scripts/vitest.mjs`, which fixes a Windows-only problem with a lower-case drive letter in the working directory. Run them through npm, not with `npx vitest`.
 
