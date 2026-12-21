@@ -1,0 +1,27 @@
+# Disposable PostgreSQL for the full-stack E2E mode (change 727). It is NOT a developer's database: every run can
+# remove it and start again from empty.
+#   start: docker compose -f e2e/docker-compose.e2e.yml up -d --wait
+#   reset: docker compose -f e2e/docker-compose.e2e.yml down -v
+# The user and password are throwaway local values, not secrets: the port is published only on 127.0.0.1 and the
+# database only ever holds synthetic E2E data.
+name: eras-e2e
+
+services:
+  e2e-database:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: eras_e2e
+      POSTGRES_USER: eras_e2e
+      POSTGRES_PASSWORD: eras_e2e
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - e2e-database:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U eras_e2e -d eras_e2e']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  e2e-database:

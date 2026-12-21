@@ -22,7 +22,11 @@ npm run build                            # production build in dist/            
 npm audit --audit-level=high             # fails on a high or critical advisory (ADR-0017)            ← gate in CI
 npm test                                 # Vitest in watch mode
 npm test -- run src/features/<feature>   # the tests of one folder, once
+npm run e2e                              # Playwright E2E, mocked mode (fake Keycloak, MSW): needs nothing running
+npm run e2e:fullstack                    # Playwright E2E against the local Keycloak and an E2E backend, on demand only
 ```
+
+The E2E tests (`e2e/`) are not a gate and carry no AC key; how to prepare and run each mode is in `e2e/README.md`.
 
 `npm test` and `npm run test:ci` start Vitest through `scripts/vitest.mjs`, which fixes a Windows-only problem with a lower-case drive letter in the working directory. Run them through npm, not with `npx vitest`.
 

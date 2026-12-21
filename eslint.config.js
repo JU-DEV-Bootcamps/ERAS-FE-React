@@ -16,6 +16,11 @@ const storageGlobals = ['localStorage', 'sessionStorage'].map(name => ({
   name,
   message: tokenMessage,
 }));
+/** Every rule of a shared config, turned off. */
+const rulesOff = config =>
+  Object.fromEntries(
+    Object.keys(config.rules ?? {}).map(rule => [rule, 'off'])
+  );
 const storageProperties = [
   { object: 'window', property: 'localStorage', message: tokenMessage },
   { object: 'window', property: 'sessionStorage', message: tokenMessage },
@@ -173,6 +178,19 @@ export default tseslint.config(
     files: ['eslint.config.js', 'commitlint.config.js', 'scripts/**/*.mjs'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
+  },
+  // E2E tests (change 727): Playwright runs them in Node and they hold no React code. react-hooks would mistake
+  // Playwright's fixture function `use` for a React hook, so the React rules are off here. A fixture with no
+  // dependencies must declare `{}` as its first parameter (Playwright reads it), so no-empty-pattern is off too.
+  // Every other rule stays on.
+  {
+    files: ['e2e/**/*.ts'],
+    languageOptions: { globals: globals.node },
+    rules: {
+      ...rulesOff(reactHooks.configs.flat.recommended),
+      ...rulesOff(jsxA11y.flatConfigs.recommended),
+      'no-empty-pattern': 'off',
+    },
   },
   // Prettier formatting as an ESLint rule, as in ERAS-FE, but as an error: the v3 lint gate blocks (ADR-0012).
   eslintPluginPrettierRecommended,
