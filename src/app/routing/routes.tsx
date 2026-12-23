@@ -1,4 +1,5 @@
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import PersonIcon from '@mui/icons-material/Person';
 import type { SvgIconComponent } from '@mui/icons-material';
 import type { ReactNode } from 'react';
@@ -8,6 +9,7 @@ import type { RoleKey } from '../../core/auth/access';
 import { AccessDeniedPage } from '../pages/AccessDeniedPage';
 import { AccountInformationPage } from '../../features/account-information/AccountInformationPage';
 import { HomePage } from '../../features/home/HomePage';
+import { UserManualsPage } from '../../features/user-manuals/UserManualsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { AppShell } from '../shell/AppShell';
 import { RoleGuard } from './RoleGuard';
@@ -25,7 +27,12 @@ export interface AppRoute {
   /** The i18n key of the title the header shows for this screen (design D2 of change 0010). */
   titleKey?: string;
   /** The side menu entry of this screen; a route without one is not listed. */
-  menu?: { labelKey: string; icon: SvgIconComponent };
+  menu?: {
+    labelKey: string;
+    icon: SvgIconComponent;
+    /** Listed to every signed-in user, Guest included, whatever the route's roles (design D1 of change 706). */
+    everyone?: boolean;
+  };
   /** The user menu entry of this screen, listed above "Log out" for the users who may open it. */
   userMenu?: { labelKey: string; icon: SvgIconComponent };
 }
@@ -51,6 +58,18 @@ export const appRoutes: AppRoute[] = [
     userMenu: {
       labelKey: 'shell.userMenuItems.accountInformation',
       icon: PersonIcon,
+    },
+  },
+  {
+    path: '/user-manuals',
+    element: <UserManualsPage />,
+    // Every signed-in user, Guest included, as in v2 (change 706, AC-1..AC-3).
+    roles: [],
+    titleKey: 'shell.titles.userManuals',
+    menu: {
+      labelKey: 'shell.menu.userManuals',
+      icon: MenuBookRoundedIcon,
+      everyone: true,
     },
   },
 ];

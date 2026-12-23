@@ -91,6 +91,28 @@ describe('toApiError', () => {
     expect(toApiError(new Error('boom')).status).toBe(0);
   });
 
+  it('reads the code of a Problem Details body and leaves it undefined when there is none', () => {
+    expect(
+      toApiError(
+        axiosErrorWith(500, {
+          title: 'Internal Server Error',
+          status: 500,
+          detail: 'The list of user manuals is not available.',
+          code: 'manuals_manifest_missing',
+        })
+      ).code
+    ).toBe('manuals_manifest_missing');
+    expect(
+      toApiError(axiosErrorWith(500, { title: 'Error', status: 500 })).code
+    ).toBeUndefined();
+    expect(
+      toApiError(axiosErrorWith(500, { title: 'Error', code: '  ' })).code
+    ).toBeUndefined();
+    expect(
+      toApiError(axiosErrorWith(500, { title: 'Error', code: 7 })).code
+    ).toBeUndefined();
+  });
+
   it('returns an ApiError unchanged', () => {
     const original = new ApiError(404, 'Not found', []);
     expect(toApiError(original)).toBe(original);
