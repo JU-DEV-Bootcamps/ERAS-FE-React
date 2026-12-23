@@ -42,6 +42,7 @@ export function KpiCard({
       elevation={1}
       sx={{
         p: 8,
+        minWidth: theme => theme.palette.labels.kpiCardMinWidth,
         borderRadius: 1.5,
         display: 'flex',
         alignItems: 'center',
@@ -49,7 +50,8 @@ export function KpiCard({
         gap: 4,
       }}
     >
-      <Box sx={{ minWidth: 0 }}>
+      {/* No minWidth: 0 here: like v2's card, the text keeps the width of its longest word, so it never runs under the icon. */}
+      <Box>
         <Typography
           id={titleId}
           variant="overline"

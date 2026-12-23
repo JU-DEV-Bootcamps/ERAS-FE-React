@@ -29,11 +29,12 @@ export function SideMenu({ routes }: SideMenuProps) {
   const entries = routes.filter(
     route =>
       route.menu !== undefined &&
-      canAccess(
-        roles,
-        route.roles.length > 0 ? route.roles : ERAS_ROLES,
-        roleNames
-      )
+      (route.menu.everyone === true ||
+        canAccess(
+          roles,
+          route.roles.length > 0 ? route.roles : ERAS_ROLES,
+          roleNames
+        ))
   );
   return (
     <Box component="nav" aria-label={t('shell.menuLabel')}>
@@ -69,6 +70,7 @@ export function SideMenu({ routes }: SideMenuProps) {
                   height: menu.itemHeight,
                   mx: 'auto',
                   mb: 1,
+                  px: menu.itemPaddingX,
                   borderRadius: menu.itemRadius,
                   color: menu.text,
                   '&:hover': { bgcolor: menu.hover },
@@ -76,7 +78,13 @@ export function SideMenu({ routes }: SideMenuProps) {
                 };
               }}
             >
-              <ListItemIcon sx={{ color: 'inherit' }}>
+              <ListItemIcon
+                sx={theme => ({
+                  color: 'inherit',
+                  minWidth: 0,
+                  mr: theme.palette.labels.shell.menu.iconGap,
+                })}
+              >
                 <Icon aria-hidden />
               </ListItemIcon>
               <ListItemText

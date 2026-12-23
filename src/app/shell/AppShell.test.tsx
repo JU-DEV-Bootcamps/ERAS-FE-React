@@ -4,6 +4,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import {
   afterAll,
@@ -24,6 +25,11 @@ import { setViewportWidth } from '../../test/media';
 import { renderWithProviders } from '../../test/render';
 
 const server = setupServer(...homeHandlers);
+
+/** The list of manuals the page asks for once it opens (its own scenarios are in UserManualsPage.test.tsx). */
+function emptyManualsHandler() {
+  return http.get('*/api/v1/manuals', () => HttpResponse.json([]));
+}
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
@@ -162,6 +168,68 @@ describe('AppShell', () => {
         name: 'Account & Information',
       })
     ).toBeInTheDocument();
+  });
+
+  it('[706-port-user-manuals-to-v3/AC-1] opens the User Manuals page from the side menu for a professional', async () => {
+    setViewportWidth(1280);
+    server.use(emptyManualsHandler());
+    const { router } = await renderWithProviders({
+      roles: ['ERAS Professional'],
+      path: '/home',
+    });
+
+    const menu = await sideMenu();
+    await userEvent.click(
+      within(menu).getByRole('link', { name: 'User Manuals' })
+    );
+
+    expect(router.state.location.pathname).toBe('/user-manuals');
+    expect(
+      within(await screen.findByRole('banner')).getByRole('heading', {
+        name: 'User Manuals',
+      })
+    ).toBeInTheDocument();
+    expect(
+      within(menu).getByRole('link', { name: 'User Manuals' })
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('[706-port-user-manuals-to-v3/AC-2] shows a Guest the User Manuals entry and no Home entry', async () => {
+    setViewportWidth(1280);
+    server.use(emptyManualsHandler());
+    const { router } = await renderWithProviders({
+      roles: [],
+      path: '/no-such-page',
+    });
+
+    const menu = await sideMenu();
+    expect(
+      within(menu).queryByRole('link', { name: 'Home' })
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      within(menu).getByRole('link', { name: 'User Manuals' })
+    );
+
+    expect(router.state.location.pathname).toBe('/user-manuals');
+  });
+
+  it('[706-port-user-manuals-to-v3/AC-3] lists Home before User Manuals and marks only the open page', async () => {
+    setViewportWidth(1280);
+    server.use(emptyManualsHandler());
+    await renderWithProviders({
+      roles: ['ERAS Student Services Officer'],
+      path: '/user-manuals',
+    });
+
+    const menu = await sideMenu();
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map(link => link.textContent)
+    ).toEqual(['Home', 'User Manuals']);
+    expect(
+      within(menu).getByRole('link', { name: 'Home' })
+    ).not.toHaveAttribute('aria-current');
   });
 
   it('[0010-add-v3-shell/AC-7] shows no Log out outside the user menu on Home', async () => {

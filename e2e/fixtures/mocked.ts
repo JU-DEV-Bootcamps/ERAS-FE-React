@@ -6,6 +6,7 @@ import { http, HttpResponse, type AnyHandler } from 'msw';
 
 import { accountHandlers } from '../../src/features/account-information/test-handlers';
 import { homeHandlers } from '../../src/features/home/test-handlers';
+import { manualsHandler } from '../../src/features/user-manuals/test-handlers';
 import type { FakeUser } from './fake-keycloak';
 import { runtimeConfig } from './runtime-config';
 import type { Role } from './roles';
@@ -91,6 +92,7 @@ export function defaultHandlers(role: Role): AnyHandler[] {
     ...refusalsFor(role),
     ...homeHandlers,
     ...accountHandlers(),
+    manualsHandler(),
     notMocked,
   ];
 }
