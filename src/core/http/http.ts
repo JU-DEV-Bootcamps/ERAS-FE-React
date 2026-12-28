@@ -29,8 +29,21 @@ export function createHttpClient(
     if (isAxiosError(error) && error.response?.status === 401) {
       await auth.login();
     }
+    if (isAxiosError(error) && error.response?.data instanceof Blob) {
+      // A file download asks for a Blob, so its Problem Details arrive as one too (design D3 of change 706).
+      error.response.data = await readProblemDetails(error.response.data);
+    }
     throw toApiError(error);
   });
 
   return client;
+}
+
+/** The JSON a Blob error body holds, or undefined when it is not JSON; the body is never kept (ADR-0014). */
+async function readProblemDetails(body: Blob): Promise<unknown> {
+  try {
+    return JSON.parse(await body.text()) as unknown;
+  } catch {
+    return undefined;
+  }
 }

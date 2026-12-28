@@ -23,6 +23,8 @@ export interface LabelPalette {
   >;
   /** The soft tones of the key figure icons on Home, as v2 draws them. */
   kpi: Record<'students' | 'polls' | 'evaluations', string>;
+  /** The narrowest a key figure card gets: its padding, its longest title word, the gap and its icon. Below it the row scrolls, as v2's. */
+  kpiCardMinWidth: string;
   /** The "Last Updated" chip of the Overview: v2's light turquoise with dark turquoise text. */
   lastUpdated: LabelColors;
   /** The Connected Services card of Home, as v2 draws it: its icon square and its ACTIVE / INACTIVE chip. */
@@ -37,6 +39,24 @@ export interface LabelPalette {
   profile: ProfileTokens;
   /** A confirmation dialog, as v2's shared ModalDeleteConfirmationComponent draws it. */
   confirmDialog: ConfirmDialogTokens;
+  /** The User Manuals page (change 706), from v2's user-manuals.component.scss. */
+  userManuals: UserManualsTokens;
+}
+
+/** v2's user-manuals.component.scss: rem values at 16px, --color-neutral-300 and -600, --font-size-small. */
+export interface UserManualsTokens {
+  page: { padding: string };
+  list: { gap: string };
+  item: {
+    gap: string;
+    padding: string;
+    border: string;
+    radius: string;
+    iconColor: string;
+  };
+  title: { weight: number };
+  meta: { color: string; size: string };
+  empty: { color: string };
 }
 
 /** v2's modal-delete-confirmation.component.scss, with v2's .delete-confirmation-modal panel radius. */
@@ -171,6 +191,9 @@ export interface ShellTokens {
     itemHeight: string;
     itemRadius: string;
     itemWidth: string;
+    /** v2's mat-list-item: 16px at each side of the entry and 16px between its icon and its text. */
+    itemPaddingX: string;
+    iconGap: string;
     logoPadding: string;
   };
   header: {
@@ -217,6 +240,7 @@ const labels: LabelPalette = {
     Uncompleted: { background: '#FEE2E2', text: '#991B1B' },
     default: { background: '#F0EAEA', text: '#63656A' },
   },
+  kpiCardMinWidth: '250px',
   kpi: {
     students: '#B2DFDB',
     polls: '#C7DBFB',
@@ -241,6 +265,8 @@ const labels: LabelPalette = {
       itemHeight: '56px',
       itemRadius: '8px',
       itemWidth: '95%',
+      itemPaddingX: '16px',
+      iconGap: '16px',
       logoPadding: '24px 20px',
     },
     // v2: header-v2.component.scss with the tokens of styles/utils/index.scss.
@@ -392,6 +418,21 @@ const labels: LabelPalette = {
       confirmText: '#FFFFFF',
       focus: '#117473',
     },
+  },
+  // v2: modules/user-manuals/user-manuals.component.scss; the list item icon keeps the default text color there.
+  userManuals: {
+    page: { padding: '24px' },
+    list: { gap: '12px' },
+    item: {
+      gap: '16px',
+      padding: '12px 16px',
+      border: '1px solid #D1D0D0',
+      radius: '8px',
+      iconColor: 'inherit',
+    },
+    title: { weight: 600 },
+    meta: { color: '#797676', size: '12px' },
+    empty: { color: '#797676' },
   },
 };
 

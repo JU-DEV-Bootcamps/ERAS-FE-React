@@ -127,6 +127,23 @@ export const ptBR: Translation = {
       keep: 'Continuar editando',
     },
   },
+  userManuals: {
+    loading: 'Carregando…',
+    empty: 'Ainda não há manuais do usuário disponíveis.',
+    download: 'Baixar {{title}}',
+    errors: {
+      generic:
+        'Não foi possível carregar os manuais do usuário. Tente novamente mais tarde.',
+      manifestMissing:
+        'A lista de manuais do usuário não está disponível no momento. Entre em contato com o suporte.',
+      manifestInvalid:
+        'A lista de manuais do usuário está configurada incorretamente. Entre em contato com o suporte.',
+      fileMissing:
+        'O arquivo deste manual não está disponível no momento. Entre em contato com o suporte.',
+      notFound:
+        'Este manual não existe mais. Recarregue a página para ver os manuais atuais.',
+    },
+  },
   accessDenied: {
     title: 'Acesso negado',
     message: 'Você não tem permissão para abrir esta página.',
@@ -143,6 +160,7 @@ export const ptBR: Translation = {
     userMenu: 'Menu do usuário',
     menu: {
       home: 'Início',
+      userManuals: 'Manuais do usuário',
     },
     userMenuItems: {
       accountInformation: 'Conta e informações',
@@ -150,6 +168,7 @@ export const ptBR: Translation = {
     titles: {
       home: 'Início',
       accountInformation: 'Conta e informações',
+      userManuals: 'Manuais do usuário',
     },
     roles: {
       administrator: 'Administrador do ERAS',

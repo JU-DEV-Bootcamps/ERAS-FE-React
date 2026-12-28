@@ -97,6 +97,49 @@ describe('createHttpClient', () => {
     expect(failure).toMatchObject({ status: 500, message: 'Something failed' });
   });
 
+  it('reads the Problem Details of a failed file download', async () => {
+    server.use(
+      http.get('*/api/v1/manuals/a/download', () =>
+        HttpResponse.json(
+          {
+            title: 'Internal Server Error',
+            status: 500,
+            detail: 'The file is not available.',
+            code: 'manuals_file_missing',
+          },
+          { status: 500 }
+        )
+      )
+    );
+    const failure: unknown = await createHttpClient(fakeAuth())
+      .get('/manuals/a/download', { responseType: 'blob' })
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ApiError);
+    expect(failure).toMatchObject({
+      status: 500,
+      message: 'The file is not available.',
+      code: 'manuals_file_missing',
+    });
+  });
+
+  it('gives a generic error when a failed download has no readable Problem Details', async () => {
+    server.use(
+      http.get(
+        '*/api/v1/manuals/a/download',
+        () => new HttpResponse('not json', { status: 500 })
+      )
+    );
+    const failure: unknown = await createHttpClient(fakeAuth())
+      .get('/manuals/a/download', { responseType: 'blob' })
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(ApiError);
+    expect(failure).toMatchObject({
+      status: 500,
+      message: 'The request failed',
+      code: undefined,
+    });
+  });
+
   it('does not log in again for other errors', async () => {
     server.use(
       http.get(

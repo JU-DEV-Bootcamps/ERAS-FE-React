@@ -125,6 +125,22 @@ export const en = {
       keep: 'Keep editing',
     },
   },
+  userManuals: {
+    loading: 'Loading…',
+    empty: 'No user manuals are available yet.',
+    download: 'Download {{title}}',
+    errors: {
+      generic: 'Could not load the user manuals. Please try again later.',
+      manifestMissing:
+        'The list of user manuals is not available right now. Please contact support.',
+      manifestInvalid:
+        'The list of user manuals is set up incorrectly. Please contact support.',
+      fileMissing:
+        'The file of this manual is not available right now. Please contact support.',
+      notFound:
+        'This manual no longer exists. Reload the page to see the current manuals.',
+    },
+  },
   accessDenied: {
     title: 'Access denied',
     message: 'You do not have permission to open this page.',
@@ -141,6 +157,7 @@ export const en = {
     userMenu: 'User menu',
     menu: {
       home: 'Home',
+      userManuals: 'User Manuals',
     },
     userMenuItems: {
       accountInformation: 'Account and Information',
@@ -148,6 +165,7 @@ export const en = {
     titles: {
       home: 'Home',
       accountInformation: 'Account & Information',
+      userManuals: 'User Manuals',
     },
     roles: {
       administrator: 'ERAS Administrator',
