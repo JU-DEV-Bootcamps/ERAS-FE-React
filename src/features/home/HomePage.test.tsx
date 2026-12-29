@@ -13,7 +13,7 @@ import {
 } from 'vitest';
 
 import { setViewportWidth } from '../../test/media';
-import { renderWithProviders } from '../../test/render';
+import { createQueryClient, renderWithProviders } from '../../test/render';
 import { alert, alertsHandler, homeHandlers } from './test-handlers';
 
 const server = setupServer(...homeHandlers);
@@ -136,6 +136,36 @@ describe('HomePage', () => {
 
     const alerts = screen.getByRole('region', { name: 'Recent Alerts' });
     expect(await within(alerts).findByText('Ana Torres')).toBeInTheDocument();
+  });
+
+  it('[733-stop-retrying-4xx-answers/AC-4] shows a Guest the empty sections within a second of the refusals', async () => {
+    // GIVEN: the backend answers 403 to the key figures and the recent alerts of a user with no ERAS role
+    const refused = () =>
+      HttpResponse.json(
+        { title: 'Forbidden', status: 403, detail: 'Forbidden' },
+        { status: 403 }
+      );
+    server.use(
+      http.get('*/api/v1/dashboard/kpis', refused),
+      http.get('*/api/v1/evaluations/alerts', refused)
+    );
+
+    // WHEN: they open Home, with the retry policy of the app (the other tests turn retries off)
+    await renderWithProviders({
+      roles: [],
+      path: '/home',
+      queryClient: createQueryClient(),
+    });
+
+    // THEN: within the default wait of one second no section shows a loading indicator, a figure, an alert or an error
+    expect(await sectionTitle('Overview')).toBeInTheDocument();
+    expect(await sectionTitle('Recent Alerts')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('[0008-port-home-to-v3/AC-16] lays Home out in one column on a 375px screen', async () => {

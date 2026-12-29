@@ -1,5 +1,5 @@
 // Renders the real route table of v3 inside every provider of the app, for screen tests. HTTP goes to MSW;
-// the query client never retries, so a failed request shows its error at once.
+// unless a test passes its own client, the query client never retries, so a failed request shows its error at once.
 import { ThemeProvider } from '@mui/material/styles';
 import { QueryClient } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
@@ -7,11 +7,15 @@ import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 
 import { AppProviders } from '../app/AppProviders';
+import { createQueryClient } from '../app/query-client';
 import { appRoutes, buildRouteObjects } from '../app/routing/routes';
 import { SessionProvider, type Session } from '../app/session';
 import { theme } from '../app/theme';
 import { createHttpClient } from '../core/http/http';
 import { initI18n } from '../core/i18n/i18n';
+
+/** The query client of the app, with its retry policy; a feature's test cannot import it from `src/app` (ADR-0015). */
+export { createQueryClient };
 
 export const roleNames = {
   administrator: 'ERAS Administrator',
@@ -28,6 +32,8 @@ interface RenderOptions {
   userName?: string;
   /** The session's logout; a test passes a spy to see it run. */
   logout?: () => Promise<void>;
+  /** The client of server state; a test that needs the app's real retry policy passes `createQueryClient()`. */
+  queryClient?: QueryClient;
 }
 
 export async function renderWithProviders({
@@ -36,6 +42,9 @@ export async function renderWithProviders({
   userId = 'user-1',
   userName = 'Test User',
   logout = () => Promise.resolve(),
+  queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  }),
 }: RenderOptions) {
   const session: Session = {
     userId,
@@ -47,9 +56,6 @@ export async function renderWithProviders({
   const httpClient = createHttpClient({
     getToken: () => Promise.resolve('test-token'),
     login: () => Promise.resolve(),
-  });
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
   });
   const router = createMemoryRouter(buildRouteObjects(appRoutes), {
     initialEntries: [path],
