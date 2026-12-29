@@ -40,11 +40,6 @@ test.describe('Home', SMOKE, () => {
   test.describe('as guest', () => {
     test.use({ role: 'guest' });
 
-    // Known bug: the app retries the backend's 403 three times with backoff (TanStack Query's default in
-    // src/app/AppProviders.tsx), so a Guest sees spinners for about 7 seconds before the empty sections. The unit
-    // tests turn retries off, so only E2E shows it. Follow-up: proposal of change 727, "Do not retry 4xx answers".
-    const RETRIED_403_TIMEOUT = 15_000;
-
     test('sees Home with empty sections and no error', async ({ page }) => {
       await page.goto('/');
 
@@ -55,10 +50,7 @@ test.describe('Home', SMOKE, () => {
       await expect(
         page.getByRole('heading', { name: 'Recent Alerts' })
       ).toBeVisible();
-      // Back to the default wait once the follow-up is fixed (the test below then reports it).
-      await expect(page.getByRole('progressbar')).toHaveCount(0, {
-        timeout: RETRIED_403_TIMEOUT,
-      });
+      await expect(page.getByRole('progressbar')).toHaveCount(0);
       await expect(page.getByRole('article')).toHaveCount(0);
       await expect(page.getByRole('table')).toHaveCount(0);
       await expect(page.getByRole('alert')).toHaveCount(0);
@@ -70,19 +62,11 @@ test.describe('Home', SMOKE, () => {
     test('stops loading within the default wait', async ({ page }) => {
       await page.goto('/');
 
-      // What must work regardless of the bug: a failure here is a real regression, reported as a failure.
       await expect(page).toHaveURL(/\/home$/);
       await expect(
         page.getByRole('heading', { name: 'Overview' })
       ).toBeVisible();
 
-      // Only the wait below is expected to fail while the bug above exists (test.fail() applies from here on).
-      // When the follow-up is fixed, Playwright reports "expected to fail, but passed", and whoever fixed it
-      // removes this line and the longer wait of the test above.
-      test.fail(
-        true,
-        'v3 retries 403 answers for about 7 s; follow-up "Do not retry 4xx answers" (change 727)'
-      );
       await expect(page.getByRole('progressbar')).toHaveCount(0);
     });
   });
